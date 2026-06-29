@@ -1,0 +1,63 @@
+/* ============================================================
+   BEATLAB — Workspace Page
+   Page-specific styles only. All values use tokens.css variables.
+   ============================================================ */
+
+/* Corner dots — override the global border-radius:0 rule */
+.ws-dot {
+  position: absolute;
+  border-radius: 50% !important;
+  display: block;
+  pointer-events: none;
+}
+
+/* ── AppBar project-name input ──────────────────────────────── */
+.ws-name-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--accent-primary);
+  outline: none;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--text-display);
+  padding: 0 2px 1px;
+  width: 140px;
+}
+
+/* ── Sidebar pattern rows ───────────────────────────────────── */
+.ws-pattern-row {
+  height: 44px;
+  flex-shrink: 0;
+  border-left: 2px solid transparent;
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: default;
+}
+
+.ws-pattern-row--active {
+  background: var(--surface-well);
+  border-left-color: var(--accent-primary);
+}
+
+/* ── Kit quick-select chips ─────────────────────────────────── */
+.ws-kit-chip {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  clip-path: var(--cut);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  background: var(--accent-muted);
+  user-select: none;
+}
+
+.ws-kit-chip--active {
+  background: var(--accent-primary);
+  cursor: default;
+}

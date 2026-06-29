@@ -1,0 +1,46 @@
+/* ============================================================
+   BEATLAB — Landing Page
+   Page-specific styles only. All values use tokens.css variables.
+   ============================================================ */
+
+/* Override global overflow:hidden so the landing page can scroll */
+.landing-page {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-width: 1280px;
+  color: var(--text-display);
+  background: var(--surface-app);
+}
+
+/* Corner dots — override the global border-radius:0 rule */
+.cut-dot {
+  position: absolute;
+  border-radius: 50% !important;
+  display: block;
+  pointer-events: none;
+}
+
+/* ── Fade-in sections ──────────────────────────────────────── */
+/* Sections start invisible; IntersectionObserver adds .section--visible */
+.fade-section {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 400ms ease-out, transform 400ms ease-out;
+}
+
+.section--visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Nav links (non-button items) ──────────────────────────── */
+.landing-nav-link {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: .1em;
+  color: var(--text-label);
+  cursor: default;
+  user-select: none;
+}

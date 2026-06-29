@@ -1,0 +1,368 @@
+/* ============================================================
+   BEATLAB — Transport Bar Styles
+   All values reference tokens.css variables.
+   ============================================================ */
+
+/* ── Transport bar ───────────────────────────────────────── */
+.transport-bar {
+  height: var(--transport-h);
+  width: 100%;
+  background: var(--surface-panel);
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: 0 var(--gap);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 20;
+}
+
+/* ── Wordmark ────────────────────────────────────────────── */
+.transport-wordmark {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* ── BPM block ───────────────────────────────────────────── */
+.bpm-block {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.bpm-well {
+  width: 96px;
+  height: 36px;
+  background: var(--surface-well);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  clip-path: var(--cut);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.bpm-well::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50% !important;
+  background: var(--accent-active);
+}
+
+.bpm-readout {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--accent-active);
+  line-height: 1;
+  letter-spacing: 0.05em;
+  cursor: default;
+  font-variant-numeric: tabular-nums;
+}
+
+.bpm-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--text-label);
+  letter-spacing: 0.1em;
+  margin-top: 1px;
+}
+
+/* BPM +/- buttons */
+.bpm-btn {
+  width: 28px;
+  height: 28px;
+  background: var(--surface-well);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-label);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  clip-path: var(--cut);
+  position: relative;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.bpm-btn::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50% !important;
+  background: var(--border-hairline);
+}
+
+.bpm-btn:hover {
+  background: var(--surface-panel);
+  color: var(--text-display);
+}
+
+/* ── TAP button ──────────────────────────────────────────── */
+.tap-btn {
+  width: 44px;
+  height: 36px;
+  background: var(--surface-well);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-label);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  clip-path: var(--cut);
+  transition: background var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.tap-btn:active {
+  background: var(--surface-panel);
+}
+
+/* ── Play / Stop button ──────────────────────────────────── */
+.play-btn {
+  width: 80px;
+  height: var(--control-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  clip-path: var(--cut);
+  position: relative;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+/* Stopped state */
+.play-btn--stopped {
+  background: var(--surface-well);
+  border: 1px solid var(--border-live);
+  color: var(--text-display);
+}
+
+.play-btn--stopped::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50% !important;
+  background: var(--accent-active);
+}
+
+/* Playing state */
+.play-btn--playing {
+  background: var(--accent-stop);
+  border: none;
+  color: var(--text-display);
+}
+
+.play-btn--playing::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50% !important;
+  background: var(--accent-active);
+  box-shadow: 0 0 6px var(--accent-active);
+}
+
+/* ── Swing control ───────────────────────────────────────── */
+.swing-control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.swing-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--text-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.swing-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swing-track {
+  width: 80px;
+  height: 4px;
+  background: var(--border-hairline);
+  position: relative;
+  cursor: pointer;
+}
+
+/* Swing thumb — square with The Cut */
+.swing-thumb {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  background: var(--accent-primary);
+  clip-path: var(--cut);
+  cursor: grab;
+}
+
+.swing-thumb::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50% !important;
+  background: var(--accent-active);
+}
+
+.swing-value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-value);
+  min-width: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Kit selector ────────────────────────────────────────── */
+.kit-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.kit-name-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kit-name {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kit-chevron {
+  font-size: 8px;
+  color: var(--text-label);
+}
+
+/* Kit indicator squares */
+.kit-indicators {
+  display: flex;
+  gap: 3px;
+}
+
+.kit-indicator {
+  width: 8px;
+  height: 8px;
+  clip-path: var(--cut);
+  background: var(--accent-muted);
+  flex-shrink: 0;
+}
+
+.kit-indicator--active {
+  background: var(--accent-primary);
+}
+
+/* ── Footer strip ────────────────────────────────────────── */
+.footer-strip {
+  height: var(--footer-h);
+  background: var(--surface-panel);
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--gap);
+  gap: var(--gap);
+  flex-shrink: 0;
+}
+
+.footer-pattern-name {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-label);
+  letter-spacing: 0.05em;
+}
+
+.footer-bars-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-label);
+  margin-right: 4px;
+}
+
+.footer-bar-selectors {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.bar-btn {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-label);
+  background: var(--surface-well);
+  border: 1px solid var(--border-hairline);
+  clip-path: var(--cut);
+  cursor: pointer;
+}
+
+.bar-btn--active {
+  background: var(--accent-primary);
+  color: var(--surface-app);
+  border-color: transparent;
+}
+
+.footer-resolution {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-label);
+  margin-left: auto;
+}

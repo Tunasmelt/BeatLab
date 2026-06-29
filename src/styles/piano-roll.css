@@ -1,0 +1,112 @@
+/* ── PianoRoll ──────────────────────────────────────────────────────── */
+
+.piano-roll {
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Piano keyboard strip — left side */
+.piano-keys {
+  width: 32px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--border-hairline);
+}
+
+.piano-key {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 3px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--border-groove);
+}
+
+.piano-key--white {
+  background: var(--surface-panel);
+}
+
+.piano-key--black {
+  background: var(--surface-app);
+}
+
+.piano-key--c-label {
+  font: 500 7px var(--font-mono);
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+/* Note grid — right side */
+.note-grid {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex: 1;
+  cursor: crosshair;
+}
+
+.note-grid__row {
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--border-groove);
+}
+
+.note-grid__row--white {
+  background: var(--surface-app);
+}
+
+.note-grid__row--black {
+  background: var(--surface-well);
+}
+
+.note-grid__row--c {
+  border-bottom: 1px solid color-mix(in srgb, var(--accent-primary) 15%, transparent);
+}
+
+/* Beat grid lines — rendered as a repeating background gradient */
+.note-grid__beat-lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+/* Notes */
+.piano-roll__note {
+  position: absolute;
+  background: var(--accent-primary);
+  clip-path: var(--cut);
+  cursor: grab;
+  z-index: 2;
+  box-sizing: border-box;
+}
+
+.piano-roll__note:active {
+  cursor: grabbing;
+}
+
+.piano-roll__note-resize {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+  z-index: 3;
+}
+
+/* Playhead */
+.piano-roll__playhead {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: var(--accent-active);
+  pointer-events: none;
+  z-index: 10;
+  box-shadow: 0 0 8px var(--accent-active);
+  display: none;
+}

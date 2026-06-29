@@ -1,0 +1,123 @@
+/* ============================================================
+   BEATLAB — Design Tokens
+   Single source of truth for all design values.
+   
+   RULE: No component file may use a hardcoded hex, px, or
+   font-family value. Everything references a variable here.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap');
+
+:root {
+
+  /* ── Surfaces ────────────────────────────────────────── */
+  --surface-app:    #121110;   /* chassis — everything sits here */
+  --surface-panel:  #181A18;   /* raised module faces */
+  --surface-well:   #0A0908;   /* machined inset — readouts, cells */
+
+  /* ── Accents ─────────────────────────────────────────── */
+  --accent-primary: #F2741A;   /* voltage amber — ON cells, live edge */
+  --accent-active:  #FFA01E;   /* hotter amber — BPM readout, playhead */
+  --accent-muted:   #544E47;   /* armed unlit — mute fill, inactive kit */
+  --accent-stop:    #DA382A;   /* power LED red — stop, danger */
+
+  /* ── Text ────────────────────────────────────────────── */
+  --text-display:   #F2EDE4;   /* track names, wordmark, kit names */
+  --text-label:     #88867D;   /* BPM label, footer, section heads */
+  --text-value:     #CEC88E;   /* swing readout, secondary numbers */
+  --text-muted:     #5A554D;   /* muted track name, step numbers */
+
+  /* ── Borders ─────────────────────────────────────────── */
+  --border-hairline: #2A2825;  /* panel separators, downbeat borders */
+  --border-groove:   #050504;  /* off-beat cell borders */
+  --border-live:     #F2741A;  /* play button, active focus ring */
+
+  /* ── Typography ──────────────────────────────────────── */
+  --font-display:   'Archivo', sans-serif;       /* expanded 700 */
+  --font-mono:      'JetBrains Mono', monospace; /* 400/500 */
+  --font-ui:        'IBM Plex Sans', sans-serif; /* 400/500 */
+
+  /* ── Spacing — base 4px ──────────────────────────────── */
+  --base:           4px;
+  --gap:            16px;    /* 4× — panel & pad gutter */
+  --control-h:      44px;    /* 11× — button / row height */
+  --cell-size:      56px;    /* 14× — one step pad, square */
+  --cell-gap:       2px;     /* between cells in same group */
+  --group-gap:      4px;     /* between 4-step beat groups */
+  --track-gap:      4px;     /* between instrument rows */
+
+  /* ── Layout measurements ─────────────────────────────── */
+  --transport-h:    56px;
+  --header-w:       120px;
+  --step-strip-h:   24px;
+  --footer-h:       36px;
+  --kit-panel-w:    240px;
+
+  /* ── Signature: The Cut ──────────────────────────────── */
+  /* Apply to all interactive elements via clip-path: var(--cut) */
+  --cut-size:       10px;
+  --cut: polygon(
+    0 0,
+    calc(100% - var(--cut-size)) 0,
+    100% var(--cut-size),
+    100% 100%,
+    0 100%
+  );
+
+  /* ── Misc ────────────────────────────────────────────── */
+  --muted-opacity:  0.4;      /* muted track row opacity */
+  --transition-fast: 80ms ease-out;
+}
+
+/* ── Global reset ────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* RULE: No border-radius anywhere — The Cut is the only corner treatment */
+* {
+  border-radius: 0 !important;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--surface-app);
+  color: var(--text-display);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Utility: The Cut ────────────────────────────────────── */
+.cut {
+  clip-path: var(--cut);
+  position: relative;
+}
+
+/* The dot that lives in the cut corner */
+.cut::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50% !important; /* dots are round — exception to the rule */
+  background: #2A2825;
+  pointer-events: none;
+}
+
+/* Active dot state */
+.cut.cut--active::after,
+[data-active="true"].cut::after {
+  background: var(--accent-active);
+}
+
+/* Glowing dot — for 808 track M button and stop button */
+.cut.cut--glow::after {
+  background: var(--accent-active);
+  box-shadow: 0 0 4px var(--accent-active);
+}
