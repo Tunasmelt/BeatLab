@@ -27,46 +27,88 @@ export async function renderPatternToBuffer(
 
   const ctx = new OfflineAudioContext(2, Math.ceil(totalDuration * SAMPLE_RATE), SAMPLE_RATE)
 
-  // Replay note scheduling for each loop, mirroring AudioEngine.onStep logic
+  let cursor = 0
   for (let loop = 0; loop < loops; loop++) {
-    // Compute per-step times with swing, same formula as Scheduler.advance()
-    const stepTimes: number[] = []
-    let t = loop === 0 ? 0 : stepTimes[totalSteps - 1]  // will be reassigned below
-    t = loop * secondsPerStep * totalSteps  // simpler: no swing carry-over between loops
+    cursor = scheduleTrackSteps(ctx, bank, pattern, cursor, secondsPerStep, swing)
+  }
 
-    for (let step = 0; step < totalSteps; step++) {
-      stepTimes.push(t)
-      const isEven = step % 2 === 0
-      const swingOffset = isEven
-        ? swing * secondsPerStep * 0.3
-        : -swing * secondsPerStep * 0.3
-      t += secondsPerStep + swingOffset
-    }
+  return ctx.startRendering()
+}
 
-    // Schedule every track at every step
-    for (let step = 0; step < totalSteps; step++) {
-      const time = stepTimes[step]
+// Renders a full song arrangement — each pattern in `arrangement` order, once through,
+// concatenated back-to-back in a single offline render. Mirrors AudioEngine's song-mode
+// step-scheduling logic (see AudioEngine.onStep), just replayed offline.
+export async function renderArrangementToBuffer(
+  patterns: Pattern[],
+  arrangement: string[],
+  bpm: number,
+  swing: number,
+  bank: SampleBank,
+): Promise<AudioBuffer> {
+  const secondsPerStep = 60 / bpm / 4
+  const byId = new Map(patterns.map(p => [p.id, p]))
+  const sequence = arrangement.map(id => byId.get(id)).filter((p): p is Pattern => !!p)
+  if (sequence.length === 0) throw new Error('Empty arrangement')
 
-      for (const track of pattern.tracks) {
-        if (track.muted) continue
+  const totalSteps = sequence.reduce((sum, p) => sum + p.bars * p.stepsPerBar, 0)
+  const totalDuration = secondsPerStep * totalSteps + 0.5  // +0.5s tail
 
-        if (track.type === 'step') {
-          const s = track.steps[step]
-          if (!s?.on) continue
-          scheduleBuffer(ctx, bank, track.sampleId, time, s.velocity * track.volume, 1.0)
-        } else {
-          for (const note of track.notes) {
-            if (note.startStep !== step) continue
-            const rate = midiNoteToRate(note.pitch)
-            const durSecs = note.duration * secondsPerStep
-            scheduleBuffer(ctx, bank, track.sampleId, time, note.velocity * track.volume, rate, durSecs)
-          }
+  const ctx = new OfflineAudioContext(2, Math.ceil(totalDuration * SAMPLE_RATE), SAMPLE_RATE)
+
+  let cursor = 0
+  for (const pattern of sequence) {
+    cursor = scheduleTrackSteps(ctx, bank, pattern, cursor, secondsPerStep, swing)
+  }
+
+  return ctx.startRendering()
+}
+
+// Schedules one full pass of `pattern`'s tracks starting at `startTime`, returns the end time.
+// Shared by renderPatternToBuffer (looped) and renderArrangementToBuffer (sequenced).
+function scheduleTrackSteps(
+  ctx: OfflineAudioContext,
+  bank: SampleBank,
+  pattern: Pattern,
+  startTime: number,
+  secondsPerStep: number,
+  swing: number,
+): number {
+  const totalSteps = pattern.bars * pattern.stepsPerBar
+
+  // Compute per-step times with swing, same formula as Scheduler.advance()
+  const stepTimes: number[] = []
+  let t = startTime
+  for (let step = 0; step < totalSteps; step++) {
+    stepTimes.push(t)
+    const isEven = step % 2 === 0
+    const swingOffset = isEven
+      ? swing * secondsPerStep * 0.3
+      : -swing * secondsPerStep * 0.3
+    t += secondsPerStep + swingOffset
+  }
+
+  for (let step = 0; step < totalSteps; step++) {
+    const time = stepTimes[step]
+
+    for (const track of pattern.tracks) {
+      if (track.muted) continue
+
+      if (track.type === 'step') {
+        const s = track.steps[step]
+        if (!s?.on) continue
+        scheduleBuffer(ctx, bank, track.sampleId, time, s.velocity * track.volume, 1.0)
+      } else {
+        for (const note of track.notes) {
+          if (note.startStep !== step) continue
+          const rate = midiNoteToRate(note.pitch)
+          const durSecs = note.duration * secondsPerStep
+          scheduleBuffer(ctx, bank, track.sampleId, time, note.velocity * track.volume, rate, durSecs)
         }
       }
     }
   }
 
-  return ctx.startRendering()
+  return startTime + totalSteps * secondsPerStep
 }
 
 function scheduleBuffer(

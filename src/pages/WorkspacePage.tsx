@@ -16,9 +16,9 @@ export default function WorkspacePage() {
 
   const {
     bpm, swing, pattern, patterns, currentPatternId, arrangement,
-    currentKitId, resetPattern, loadKit, isSongMode,
+    currentKitId, resetPattern, loadKit, isSongMode, isPlaying, playingSlotIndex,
     selectPattern, addPattern, deletePattern,
-    addToArrangement, removeFromArrangement, toggleSongMode,
+    addToArrangement, removeFromArrangement, moveArrangementSlot, toggleSongMode,
   } = useSequencerStore()
 
   const [projectName, setProjectName]     = useState('Untitled Beat')
@@ -26,6 +26,7 @@ export default function WorkspacePage() {
   const [showDot, setShowDot]             = useState(false)
   const [copyFlash, setCopyFlash]         = useState(false)
   const [isExporting, setIsExporting]     = useState(false)
+  const [dragSlot, setDragSlot]           = useState<number | null>(null)
   const nameInputRef    = useRef<HTMLInputElement>(null)
   const isFirstRender   = useRef(true)
 
@@ -48,7 +49,9 @@ export default function WorkspacePage() {
     if (isExporting) return
     setIsExporting(true)
     try {
-      const wav = await engine.renderToWav(2)
+      const wav = isSongMode && arrangement.length > 0
+        ? await engine.renderSongToWav(patterns, arrangement)
+        : await engine.renderToWav(2)
       if (wav) downloadWav(wav, projectName || 'beat')
     } catch (err) {
       console.error('[Export] WAV render failed:', err)
@@ -371,26 +374,48 @@ export default function WorkspacePage() {
                 ) : (
                   arrangement.map((pid, idx) => {
                     const p = patterns.find(x => x.id === pid)
+                    const isPlayingSlot = isPlaying && isSongMode && idx === playingSlotIndex
                     return (
                       <div
                         key={idx}
+                        draggable
+                        onDragStart={() => setDragSlot(idx)}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={() => {
+                          if (dragSlot !== null && dragSlot !== idx) moveArrangementSlot(dragSlot, idx)
+                          setDragSlot(null)
+                        }}
+                        onDragEnd={() => setDragSlot(null)}
+                        title="Drag to reorder"
                         style={{
                           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                          padding: '3px 6px',
+                          padding: '3px 6px', gap: '6px',
                           background: 'var(--surface-app)',
-                          border: '1px solid var(--border-groove)',
+                          border: `1px solid ${isPlayingSlot ? 'var(--accent-primary)' : 'var(--border-groove)'}`,
+                          cursor: 'grab',
+                          opacity: dragSlot === idx ? 0.4 : 1,
                         }}
                       >
-                        <span style={{
-                          fontFamily: 'var(--font-mono)', fontSize: '9px',
-                          color: 'var(--text-label)', lineHeight: 1,
-                        }}>
-                          {p?.name ?? pid}
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 }}>
+                          {isPlayingSlot && (
+                            <span style={{
+                              width: '4px', height: '4px', flexShrink: 0,
+                              background: 'var(--accent-active)',
+                              boxShadow: '0 0 4px rgba(255,160,30,.85)',
+                            }} />
+                          )}
+                          <span style={{
+                            fontFamily: 'var(--font-mono)', fontSize: '9px',
+                            color: isPlayingSlot ? 'var(--text-display)' : 'var(--text-label)',
+                            lineHeight: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                          }}>
+                            {p?.name ?? pid}
+                          </span>
                         </span>
                         <span
                           role="button"
                           onClick={() => removeFromArrangement(idx)}
-                          style={{ fontSize: '9px', color: 'var(--text-muted)', cursor: 'pointer' }}
+                          style={{ fontSize: '9px', color: 'var(--text-muted)', cursor: 'pointer', flexShrink: 0 }}
                         >✕</span>
                       </div>
                     )

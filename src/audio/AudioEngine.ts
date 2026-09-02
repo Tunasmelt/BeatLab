@@ -4,7 +4,7 @@
 
 import { SampleBank, midiNoteToRate } from './SampleBank'
 import { Scheduler } from './Scheduler'
-import { renderPatternToBuffer, audioBufferToWav } from './WavExport'
+import { renderPatternToBuffer, renderArrangementToBuffer, audioBufferToWav } from './WavExport'
 import { type Pattern, type AnyTrack, type PianoNote } from '../model/types'
 import { getKit, DEFAULT_KIT_ID } from '../model/kits'
 
@@ -30,9 +30,13 @@ class AudioEngine {
   private songArrangement: string[] = []
   private songSlot = 0
   private songMode = false
+  // True for the first step-0 tick after setSong() — that tick is slot 0 starting,
+  // not a loop boundary, so onStep must not advance the slot on it.
+  private songJustStarted = false
 
-  // Called by store when the playing pattern changes in song mode
-  onPatternChange: ((patternId: string) => void) | null = null
+  // Called by store when the playing pattern changes in song mode — slotIndex is the
+  // arrangement index (not patternId) so repeated patterns in the arrangement stay unambiguous
+  onPatternChange: ((patternId: string, slotIndex: number) => void) | null = null
 
   // ── Lifecycle ─────────────────────────────────────────
 
@@ -75,6 +79,7 @@ class AudioEngine {
     this.lastNoteRateByTrack.clear()
     this.songMode = false
     this.songSlot = 0
+    this.songJustStarted = false
   }
 
   setBpm(bpm: number): void {
@@ -94,6 +99,7 @@ class AudioEngine {
     this.songArrangement = [...arrangement]
     this.songSlot = 0
     this.songMode = arrangement.length > 0
+    this.songJustStarted = this.songMode
 
     if (this.songMode) {
       const firstId = arrangement[0]
@@ -183,6 +189,15 @@ class AudioEngine {
     return audioBufferToWav(buffer)
   }
 
+  // Renders the full arrangement (each pattern once, in order) instead of looping one pattern.
+  async renderSongToWav(patterns: Pattern[], arrangement: string[]): Promise<ArrayBuffer | null> {
+    if (!this.bank || arrangement.length === 0) return null
+    const buffer = await renderArrangementToBuffer(
+      patterns, arrangement, this._bpm, this.scheduler?.swing ?? 0, this.bank
+    )
+    return audioBufferToWav(buffer)
+  }
+
   // ── Playhead — PULL-BASED (called by usePlayhead rAF loop) ──
 
   getCurrentStep(): number {
@@ -198,15 +213,20 @@ class AudioEngine {
   private onStep(step: number, time: number): void {
     if (!this.pattern || !this.bank) return
 
-    // Song mode: on the first step of each new loop, advance to the next arrangement slot
+    // Song mode: on the first step of each new loop, advance to the next arrangement slot.
+    // Skip the very first step-0 tick — that's slot 0 starting, not a loop boundary.
     if (this.songMode && step === 0) {
-      this.songSlot = (this.songSlot + 1) % this.songArrangement.length
-      const nextId = this.songArrangement[this.songSlot]
-      const next = this.songPatterns.find(p => p.id === nextId)
-      if (next) {
-        this.pattern = JSON.parse(JSON.stringify(next)) as Pattern
-        this.scheduler?.setTotalSteps(next.stepsPerBar * next.bars)
-        this.onPatternChange?.(nextId)
+      if (this.songJustStarted) {
+        this.songJustStarted = false
+      } else {
+        this.songSlot = (this.songSlot + 1) % this.songArrangement.length
+        const nextId = this.songArrangement[this.songSlot]
+        const next = this.songPatterns.find(p => p.id === nextId)
+        if (next) {
+          this.pattern = JSON.parse(JSON.stringify(next)) as Pattern
+          this.scheduler?.setTotalSteps(next.stepsPerBar * next.bars)
+          this.onPatternChange?.(nextId, this.songSlot)
+        }
       }
     }
 

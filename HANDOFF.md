@@ -16,6 +16,8 @@
 | 5 | 7 kits with 6 tracks, Freesound API integration | ✅ Complete |
 | 5.1 | 7 UI bug fixes (grid layout, scrolling, playhead, piano roll) | ✅ Complete |
 | 5.2 | 8 UI QA fixes (piano roll height, scroll sync, sticky strip, fader grid, swing reset) | ✅ Complete |
+| 6 | Song mode, complete: arrangement drag-to-reorder, full-arrangement WAV export, playing-slot sync | ✅ Complete |
+| 7 | Sound & kit expansion — persist Freesound samples (IndexedDB), per-track kit-piece swapping, new kit(s) | ⏳ Not started |
 
 ---
 
@@ -30,6 +32,10 @@
 - **URL share**: Share button (⊞) copies a base64 URL to clipboard; button flashes ✓ for 1.5s
 - **WAV export**: renders 2 loops offline, downloads 16-bit stereo PCM WAV
 - **Multi-pattern song mode**: pattern sidebar, arrangement zone, song mode toggle
+- Arrangement chips are drag-to-reorder (native HTML5 DnD, `moveArrangementSlot`)
+- WAV export in song mode renders the full arrangement (each pattern once, in order) instead of looping the current pattern; single-pattern mode is unchanged (2 loops)
+- Sidebar highlights the arrangement slot currently sounding during song playback (amber dot + border), independent of the pattern selected for editing
+- Per-track volume fader + mute already wired end-to-end (playback and WAV export both honor `track.volume`/`track.muted`)
 - Production build: 229 kB JS / 21 kB CSS
 
 ---
@@ -49,8 +55,11 @@
 | `src/styles/freesound.css` | FreesoundPanel styles — all tokens.css variables |
 | `src/components/SequencerGrid.tsx` | FS button on every TrackHeader → opens FreesoundPanel |
 | `src/components/TransportBar.tsx` | Kit selector: colored squares + dropdown with name/descriptor |
-| `src/pages/WorkspacePage.tsx` | Sidebar kit strip: 7 colored squares |
+| `src/pages/WorkspacePage.tsx` | Sidebar kit strip: 7 colored squares. Arrangement chips: drag-to-reorder + playing-slot indicator |
 | `public/kits/` | 7 kit dirs × 6 WAV files = 42 samples. Source: 99 Drum Samples II pack |
+| `src/audio/WavExport.ts` | `scheduleTrackSteps()` — shared per-pattern scheduling used by both `renderPatternToBuffer()` (looped) and `renderArrangementToBuffer()` (sequenced, song mode) |
+| `src/audio/AudioEngine.ts` | `renderSongToWav()` — full-arrangement export. `onPatternChange(patternId, slotIndex)` — slotIndex added so repeated patterns in an arrangement stay unambiguous. `songJustStarted` flag prevents the slot from advancing on the very first step-0 tick |
+| `src/state/useSequencerStore.ts` | `playingSlotIndex: number \| null` — arrangement index currently sounding in song mode; set via `engine.onPatternChange`, cleared whenever playback stops |
 
 ---
 
@@ -89,9 +98,7 @@ Piano roll: 160px tall (down from 288px), vertically scrollable inside, defaults
 ## Known caveats / future work
 
 - Custom samples (Freesound-loaded) are NOT persisted — only the track name is saved. Reload requires re-searching and re-loading from Freesound.
-- Song mode `onPatternChange` callback wired in engine but not consumed by the store — sidebar doesn't highlight the currently playing slot during song playback.
-- WAV export uses the current pattern only (not the arrangement).
-- Arrangement has no drag-to-reorder UI (only add/remove). `moveArrangementSlot` action in store awaits a drag-handle UI.
 - Piano roll horizontal scroll not synced with step number strip (matters for bars > 1).
 - Swing value restores from localStorage on load (by design). Double-click the swing thumb to reset to 0.
 - App bar is in WorkspacePage.tsx, visible at /studio. Not present at / (LandingPage).
+- Deleting a pattern that's in the arrangement while a song is playing doesn't re-validate `playingSlotIndex` — edge case, not expected to come up since `deletePattern` doesn't stop playback.

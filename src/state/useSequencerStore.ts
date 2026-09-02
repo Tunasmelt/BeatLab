@@ -28,6 +28,7 @@ interface SequencerStore {
   pattern: Pattern       // derived: patterns.find(p => p.id === currentPatternId)
   arrangement: string[]  // ordered pattern IDs for song mode
   isSongMode: boolean
+  playingSlotIndex: number | null  // arrangement index currently sounding in song mode, else null
   currentKitId: string
   isLoading: boolean     // true while samples are decoding
 
@@ -108,6 +109,7 @@ export const useSequencerStore = create<SequencerStore>((set, get) => ({
   pattern: DEFAULT_PATTERN,
   arrangement: [],
   isSongMode: false,
+  playingSlotIndex: null,
   currentKitId: DEFAULT_KIT_ID,
   isLoading: false,
 
@@ -135,14 +137,15 @@ export const useSequencerStore = create<SequencerStore>((set, get) => ({
       const { isPlaying, isSongMode, patterns, arrangement } = get()
       if (!isPlaying) {
         await engine.resume()
-        if (isSongMode && arrangement.length > 0) {
+        const songActive = isSongMode && arrangement.length > 0
+        if (songActive) {
           engine.setSong(patterns, arrangement)
         }
         engine.play()
-        set({ isPlaying: true })
+        set({ isPlaying: true, playingSlotIndex: songActive ? 0 : null })
       } else {
         engine.stop()
-        set({ isPlaying: false })
+        set({ isPlaying: false, playingSlotIndex: null })
       }
     } finally {
       _playToggling = false
@@ -298,7 +301,7 @@ export const useSequencerStore = create<SequencerStore>((set, get) => ({
     if (!p) return
     if (isPlaying) engine.stop()
     engine.loadPattern(p)
-    set({ currentPatternId: id, pattern: p, isPlaying: false })
+    set({ currentPatternId: id, pattern: p, isPlaying: false, playingSlotIndex: null })
     persist(get())
   },
 
@@ -367,7 +370,7 @@ export const useSequencerStore = create<SequencerStore>((set, get) => ({
   toggleSongMode: () => {
     const { isSongMode, isPlaying } = get()
     if (isPlaying) engine.stop()
-    set({ isSongMode: !isSongMode, isPlaying: false })
+    set({ isSongMode: !isSongMode, isPlaying: false, playingSlotIndex: null })
   },
 
   // ── Kit ────────────────────────────────────────────────
@@ -408,6 +411,7 @@ export const useSequencerStore = create<SequencerStore>((set, get) => ({
       arrangement: [],
       isSongMode: false,
       isPlaying: false,
+      playingSlotIndex: null,
     })
     persist(get())
   },
@@ -447,3 +451,10 @@ export const useSequencerStore = create<SequencerStore>((set, get) => ({
     console.log('[Store] Restored saved state', fromUrl ? '(from URL)' : '(from localStorage)')
   },
 }))
+
+// Song mode advances patterns from inside the scheduler's onStep callback (audio thread
+// timing, not React) — the engine reports back here so the sidebar can highlight the
+// currently-sounding arrangement slot without currentPatternId (the editing selection) moving.
+engine.onPatternChange = (_patternId, slotIndex) => {
+  useSequencerStore.setState({ playingSlotIndex: slotIndex })
+}
