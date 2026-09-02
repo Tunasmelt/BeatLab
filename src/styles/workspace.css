@@ -42,6 +42,24 @@
   border-left-color: var(--accent-primary);
 }
 
+/* ── Sequencer scroll area ──────────────────────────────────── */
+.sequencer-area {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-muted) var(--surface-app);
+}
+
+.sequencer-area::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sequencer-area::-webkit-scrollbar-track {
+  background: var(--surface-app);
+}
+
+.sequencer-area::-webkit-scrollbar-thumb {
+  background: var(--accent-muted);
+}
+
 /* ── Kit quick-select chips ─────────────────────────────────── */
 .ws-kit-chip {
   position: relative;

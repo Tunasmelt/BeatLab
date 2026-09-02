@@ -13,12 +13,17 @@ export default function App() {
     }}>
       <TransportBar />
 
-      <div style={{
-        flex: 1,
-        overflow: 'auto',
-        display: 'flex',
-        flexDirection: 'column',
-      }}>
+      <div
+        className="sequencer-area"
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
         <SequencerGrid />
       </div>
 

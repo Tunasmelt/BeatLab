@@ -14,6 +14,8 @@
 | 3 | Piano roll, pitched 808, glide | ✅ Complete |
 | 4 | Song mode, WAV export, URL share | ✅ Complete |
 | 5 | 7 kits with 6 tracks, Freesound API integration | ✅ Complete |
+| 5.1 | 7 UI bug fixes (grid layout, scrolling, playhead, piano roll) | ✅ Complete |
+| 5.2 | 8 UI QA fixes (piano roll height, scroll sync, sticky strip, fader grid, swing reset) | ✅ Complete |
 
 ---
 
@@ -62,6 +64,28 @@
 
 ---
 
+## Layout hierarchy (enforced)
+
+```
+WorkspacePage (100vh, flex column, overflow:hidden)
+  App bar (40px, flex-shrink:0)
+  Content row (flex:1, flex row, min-height:0, overflow:hidden)
+    Pattern sidebar (180px, overflow:hidden)
+    Main area (flex:1, flex column, min-height:0, overflow:hidden)
+      App.tsx (height:100%, flex column, overflow:hidden)
+        TransportBar (var(--transport-h)=56px, flex-shrink:0)
+        .sequencer-area (flex:1, min-height:0, overflow-y:auto)
+          .sequencer-grid (flex-shrink:0, width:100%)
+            .step-number-strip (24px, position:sticky, top:0, z-index:5)
+            .tracks-wrapper (position:relative, flex column, gap:4px)
+              track rows × 5 (56px each, flex-shrink:0 !important)
+              .track-row--note (160px, piano roll)
+              track row × 1 (56px, PERC)
+        FooterStrip (var(--footer-h)=36px, flex-shrink:0)
+```
+
+Piano roll: 160px tall (down from 288px), vertically scrollable inside, defaults to C3 (scrollTop=192). Keys sync scrollTop from note-grid via JS. Click coords corrected for scrollLeft/scrollTop.
+
 ## Known caveats / future work
 
 - Custom samples (Freesound-loaded) are NOT persisted — only the track name is saved. Reload requires re-searching and re-loading from Freesound.
@@ -69,4 +93,5 @@
 - WAV export uses the current pattern only (not the arrangement).
 - Arrangement has no drag-to-reorder UI (only add/remove). `moveArrangementSlot` action in store awaits a drag-handle UI.
 - Piano roll horizontal scroll not synced with step number strip (matters for bars > 1).
-- No git repo initialised. Run `git init && git add -A && git commit -m "initial"` to start version control.
+- Swing value restores from localStorage on load (by design). Double-click the swing thumb to reset to 0.
+- App bar is in WorkspacePage.tsx, visible at /studio. Not present at / (LandingPage).

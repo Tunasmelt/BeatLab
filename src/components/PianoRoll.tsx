@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useEffect } from 'react'
 import { type NoteTrack, type PianoNote } from '../model/types'
 import '../styles/piano-roll.css'
 
@@ -39,8 +39,21 @@ export default function PianoRoll({
   playheadRef,
 }: PianoRollProps) {
   const dragRef = useRef<DragState | null>(null)
-  // Map from note id → DOM element for direct manipulation during drag
   const noteElsRef = useRef<Map<string, HTMLElement>>(new Map())
+  const keysRef = useRef<HTMLDivElement>(null)
+  const noteGridRef = useRef<HTMLDivElement>(null)
+
+  // Sync vertical scroll: note-grid drives, piano-keys follows
+  const syncScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const scrollTop = (e.currentTarget as HTMLDivElement).scrollTop
+    if (keysRef.current) keysRef.current.scrollTop = scrollTop
+  }
+
+  // Scroll to C3 on mount so the most-used octave is centred in the 160px window
+  // C3 = MIDI 48; from top: (MIDI_TOP - 48) * ROW_H = (72 - 48) * 8 = 192px
+  useEffect(() => {
+    if (noteGridRef.current) noteGridRef.current.scrollTop = 192
+  }, [])
 
   const gridWidth = totalSteps * CELL_W
 
@@ -57,13 +70,13 @@ export default function PianoRoll({
   // ── Grid click → add note ─────────────────────────────────────────────────
 
   function handleGridClick(e: React.MouseEvent<HTMLDivElement>) {
-    // Ignore if a drag just completed (drag sets dragRef to null on pointerUp
-    // but click fires right after — skip if it was a drag move)
     if ((e.target as HTMLElement).closest('.piano-roll__note')) return
 
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
-    const relX = e.clientX - rect.left
-    const relY = e.clientY - rect.top
+    const el = e.currentTarget as HTMLDivElement
+    const rect = el.getBoundingClientRect()
+    // Account for scroll position so click coords map to content space, not viewport space
+    const relX = e.clientX - rect.left + el.scrollLeft
+    const relY = e.clientY - rect.top + el.scrollTop
 
     const step  = Math.max(0, Math.min(totalSteps - 1, Math.floor(relX / CELL_W)))
     const pitch = Math.max(MIDI_BOTTOM, Math.min(MIDI_TOP - 1,
@@ -199,9 +212,9 @@ export default function PianoRoll({
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="piano-roll" style={{ height: `${ROLL_HEIGHT}px` }}>
-      {/* Piano keyboard strip */}
-      <div className="piano-keys" style={{ height: `${ROLL_HEIGHT}px` }}>
+    <div className="piano-roll">
+      {/* Piano keyboard strip — height controlled by CSS (160px), scrollTop synced from note-grid */}
+      <div ref={keysRef} className="piano-keys">
         {Array.from({ length: TOTAL_SEMITONES }, (_, i) => {
           const { midi, isBlack, isC } = rowMeta(i)
           const octave = Math.floor(midi / 12) - 1
@@ -219,11 +232,13 @@ export default function PianoRoll({
         })}
       </div>
 
-      {/* Note grid */}
+      {/* Note grid — height controlled by CSS (160px), scrolls vertically to show all 36 rows */}
       <div
+        ref={noteGridRef}
         className="note-grid"
-        style={{ width: `${gridWidth}px`, height: `${ROLL_HEIGHT}px` }}
+        style={{ width: `${gridWidth}px` }}
         onClick={handleGridClick}
+        onScroll={syncScroll}
       >
         {/* Background rows */}
         {Array.from({ length: TOTAL_SEMITONES }, (_, i) => {

@@ -90,41 +90,45 @@ export default function SequencerGrid() {
           {isPlaying && <div className="playhead-marker" />}
         </div>
 
-        {/* ── Track rows ──────────────────────────────────────── */}
-        {pattern.tracks.map(track => {
-          if (track.type === 'note') {
+        {/* ── Track rows + playhead ───────────────────────────── */}
+        {/* tracks-wrapper provides the position:relative context for the playhead line,
+            so its left value is measured from the same origin as the track cells */}
+        <div className="tracks-wrapper">
+          {pattern.tracks.map(track => {
+            if (track.type === 'note') {
+              return (
+                <NoteTrackRow
+                  key={track.id}
+                  track={track}
+                  totalSteps={pattern.stepsPerBar * pattern.bars}
+                  onToggleMute={() => toggleMute(track.id)}
+                  onVolumeChange={(v) => setVolume(track.id, v)}
+                  onAddNote={(note) => addNote(track.id, note)}
+                  onRemoveNote={(noteId) => removeNote(track.id, noteId)}
+                  onUpdateNote={(noteId, updates) => updateNote(track.id, noteId, updates)}
+                  playheadRef={pianoRollPlayheadRef}
+                  onOpenFreesound={() => setFsTrackId(track.id)}
+                />
+              )
+            }
             return (
-              <NoteTrackRow
+              <TrackRow
                 key={track.id}
                 track={track}
-                totalSteps={pattern.stepsPerBar * pattern.bars}
+                onToggleStep={(i) => toggleStep(track.id, i)}
                 onToggleMute={() => toggleMute(track.id)}
                 onVolumeChange={(v) => setVolume(track.id, v)}
-                onAddNote={(note) => addNote(track.id, note)}
-                onRemoveNote={(noteId) => removeNote(track.id, noteId)}
-                onUpdateNote={(noteId, updates) => updateNote(track.id, noteId, updates)}
-                playheadRef={pianoRollPlayheadRef}
+                onVelocityEdit={(stepIndex, rect) =>
+                  handleVelocityEdit(track.id, stepIndex, rect)
+                }
                 onOpenFreesound={() => setFsTrackId(track.id)}
               />
             )
-          }
-          return (
-            <TrackRow
-              key={track.id}
-              track={track}
-              onToggleStep={(i) => toggleStep(track.id, i)}
-              onToggleMute={() => toggleMute(track.id)}
-              onVolumeChange={(v) => setVolume(track.id, v)}
-              onVelocityEdit={(stepIndex, rect) =>
-                handleVelocityEdit(track.id, stepIndex, rect)
-              }
-              onOpenFreesound={() => setFsTrackId(track.id)}
-            />
-          )
-        })}
+          })}
 
-        {/* Playhead vertical line — positioned imperatively by usePlayhead */}
-        {isPlaying && <div className="playhead-line" />}
+          {/* Playhead vertical line — positioned imperatively by usePlayhead */}
+          {isPlaying && <div className="playhead-line" />}
+        </div>
       </div>
 
       {/* Velocity popover — rendered via portal in VelocityPopover */}

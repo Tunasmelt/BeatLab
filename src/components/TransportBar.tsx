@@ -136,6 +136,8 @@ export default function TransportBar() {
             <div
               className="swing-thumb"
               style={{ left: `${swing * 100}%` }}
+              onDoubleClick={() => setSwing(0)}
+              title="Double-click to reset swing to 0"
             />
           </div>
           <span className="swing-value">{Math.round(swing * 100)}</span>
@@ -143,7 +145,7 @@ export default function TransportBar() {
       </div>
 
       {/* ── Kit selector ─────────────────────────────────── */}
-      <div ref={kitRef} className="kit-selector" style={{ position: 'relative' }}>
+      <div ref={kitRef} className="kit-selector" style={{ position: 'relative', marginLeft: 'auto' }}>
         {/* Trigger row */}
         <div
           className="kit-name-row"
@@ -154,7 +156,7 @@ export default function TransportBar() {
         >
           <span
             className="kit-indicator"
-            style={{ background: activeKit.color, opacity: 1, width: '10px', height: '10px', flexShrink: 0 }}
+            style={{ background: activeKit.color, opacity: 1 }}
           />
           <span className="kit-name">{activeKit.name}</span>
           <span className="kit-chevron" style={{ transform: kitOpen ? 'rotate(90deg)' : 'none', transition: 'transform .15s' }}>▶</span>

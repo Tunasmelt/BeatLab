@@ -1,6 +1,9 @@
 /* ── PianoRoll ──────────────────────────────────────────────────────── */
 
 .piano-roll {
+  height: 160px;
+  min-height: 160px;
+  max-height: 160px;
   display: flex;
   position: relative;
   overflow: hidden;
@@ -10,8 +13,9 @@
 /* Piano keyboard strip — left side */
 .piano-keys {
   width: 32px;
+  height: 160px;
   flex-shrink: 0;
-  overflow: hidden;
+  overflow-y: hidden;
   border-right: 1px solid var(--border-hairline);
 }
 
@@ -42,9 +46,25 @@
 .note-grid {
   position: relative;
   overflow-x: auto;
-  overflow-y: hidden;
+  overflow-y: auto;
   flex: 1;
+  height: 160px;
   cursor: crosshair;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-muted) var(--surface-app);
+}
+
+.note-grid::-webkit-scrollbar {
+  height: 4px;
+  width: 4px;
+}
+
+.note-grid::-webkit-scrollbar-track {
+  background: var(--surface-app);
+}
+
+.note-grid::-webkit-scrollbar-thumb {
+  background: var(--accent-muted);
 }
 
 .note-grid__row {
