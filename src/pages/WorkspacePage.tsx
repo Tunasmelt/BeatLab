@@ -415,7 +415,7 @@ export default function WorkspacePage() {
             }}>
               KIT
             </span>
-            <div style={{ display: 'flex', gap: '5px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '4px', alignItems: 'center', flexWrap: 'nowrap' }}>
               {KITS.map(kit => {
                 const active = kit.id === currentKitId
                 return (
@@ -425,10 +425,11 @@ export default function WorkspacePage() {
                     title={`${kit.name} — ${kit.descriptor}`}
                     onClick={!active ? () => { void loadKit(kit.id) } : undefined}
                     style={{
-                      width: '20px', height: '20px',
+                      width: '18px', height: '18px',
                       flexShrink: 0,
                       clipPath: 'var(--cut)',
                       background: kit.color,
+                      border: '1px solid var(--text-muted)',
                       opacity: active ? 1 : 0.3,
                       cursor: active ? 'default' : 'pointer',
                       outline: active ? `2px solid ${kit.color}` : 'none',
@@ -442,7 +443,7 @@ export default function WorkspacePage() {
         </div>
 
         {/* ── MAIN BEAT MAKER AREA ─────────────────────────── */}
-        <div style={{ flex: 1, overflow: 'hidden', minWidth: 0 }}>
+        <div style={{ flex: 1, overflow: 'hidden', minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
           <App />
         </div>
       </div>

@@ -30,6 +30,8 @@ const KIT_CARDS = [
   { name: 'SP-404',     topBg: 'var(--accent-muted)',   dotBg: 'var(--border-hairline)', dotGlow: undefined,                    desc: 'Lo-fi vinyl texture, dusty samples' },
   { name: 'VINYL CHOP', topBg: 'var(--text-label)',     dotBg: 'var(--border-hairline)', dotGlow: undefined,                    desc: 'Chopped breaks, dusty, warm' },
   { name: 'PUNCHY',     topBg: 'var(--accent-active)',  dotBg: 'var(--surface-app)',   dotGlow: undefined,                      desc: 'Modern clean hits, stadium snap' },
+  { name: 'ELECTRO',    topBg: 'var(--text-value)',     dotBg: 'var(--border-hairline)', dotGlow: undefined,                    desc: '808 drum machine, digital precision' },
+  { name: 'GRITTY',     topBg: 'var(--text-muted)',     dotBg: 'var(--surface-app)',   dotGlow: undefined,                      desc: 'Distorted, heavy, aggressive texture' },
 ]
 
 // ── Proof token labels in CTA section ──────────────────────────
@@ -504,13 +506,13 @@ export default function LandingPage() {
           fontStretch: '125%', fontSize: '36px', color: 'var(--text-display)',
           lineHeight: 1.0, letterSpacing: '-.01em',
         }}>
-          Five kits. All different.
+          Seven kits. All different.
         </div>
         <div style={{
           marginBottom: '56px', fontFamily: 'var(--font-ui)', fontSize: '16px',
           color: 'var(--text-label)', lineHeight: 1.5,
         }}>
-          From J Dilla-era boom bap to modern trap architecture.
+          From J Dilla-era boom bap to digital electro to distorted grit.
         </div>
 
         <div style={{ display: 'flex', gap: '20px' }}>
