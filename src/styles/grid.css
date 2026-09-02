@@ -10,7 +10,8 @@
   flex-direction: column;
   gap: var(--track-gap);
   position: relative;
-  flex: 1;
+  flex-shrink: 0;
+  width: 100%;
 }
 
 /* ── Track row ───────────────────────────────────────────── */
@@ -19,7 +20,20 @@
   flex-direction: row;
   align-items: stretch;
   gap: 0;
-  height: var(--cell-size);
+  height: var(--cell-size) !important;
+  min-height: var(--cell-size) !important;
+  max-height: var(--cell-size) !important;
+  flex-shrink: 0 !important;
+  overflow: hidden;
+}
+
+/* Note track rows contain the 160px piano roll — must override the fixed height */
+.track-row--note {
+  height: auto !important;
+  min-height: 160px !important;
+  max-height: none !important;
+  overflow: visible;
+  align-items: flex-start;
 }
 
 /* ── Cell group (4 cells per group) ─────────────────────── */
@@ -36,9 +50,11 @@
 
 /* ── Step cell ───────────────────────────────────────────── */
 .step-cell {
-  width: var(--cell-size);
-  height: var(--cell-size);
-  flex-shrink: 0;
+  width: var(--cell-size) !important;
+  height: var(--cell-size) !important;
+  min-width: var(--cell-size) !important;
+  min-height: var(--cell-size) !important;
+  flex-shrink: 0 !important;
   position: relative;
   cursor: pointer;
   
@@ -72,7 +88,7 @@
   border: 1px solid var(--border-groove);
 }
 .step-cell--off::after {
-  background: #1a1917;
+  background: var(--surface-panel);
 }
 
 /* OFF / downbeat (steps 0, 4, 8, 12) */
@@ -134,10 +150,13 @@
   display: flex;
   align-items: center;
   height: var(--step-strip-h);
+  flex-shrink: 0;
   background: var(--surface-app);
   border-bottom: 1px solid var(--border-hairline);
   padding-left: var(--header-w);
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 5;
 }
 
 .step-number {
@@ -150,9 +169,7 @@
   user-select: none;
 }
 
-.step-number + .step-number {
-  margin-left: var(--cell-gap);
-}
+/* gap is already handled by .step-number-group { gap: var(--cell-gap) } — no extra margin needed */
 
 /* Group gap in number strip */
 .step-number-group {
@@ -184,23 +201,35 @@
   filter: drop-shadow(0 0 4px var(--accent-active));
 }
 
+/* ── Tracks wrapper — position:relative context for playhead-line ──────── */
+.tracks-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--track-gap);
+}
+
 /* ── Track header ────────────────────────────────────────── */
 .track-header {
   width: var(--header-w);
   height: var(--cell-size);
+  min-height: var(--cell-size);
   flex-shrink: 0;
+  box-sizing: border-box;
   background: var(--surface-panel);
   border-right: 1px solid var(--border-hairline);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 6px 8px;
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  padding: 4px 8px;
+  gap: 0;
 }
 
 .track-header__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 3px;
+  height: 28px;
 }
 
 .track-name {
@@ -211,6 +240,11 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   transition: color 120ms ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
 }
 
 .track-tune-label {
@@ -282,6 +316,8 @@
   height: 14px;
   display: flex;
   align-items: center;
+  align-self: center;
+  width: 100%;
 }
 
 .track-fader__track {
